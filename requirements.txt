@@ -1,4 +1,7 @@
+duckdb
+matplotlib
 numpy
+pandas
 pillow
 scikit-learn
 tensorflow

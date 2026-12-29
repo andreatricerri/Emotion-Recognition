@@ -6,6 +6,8 @@ Can a model tell which emotion a face is showing? This project compares 14 machi
 
 The interactive version of the dashboard is in [`docs/index.html`](docs/index.html).
 
+**Run the SQL yourself, with nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreatricerri/Emotion-Recognition/blob/main/notebooks/04_sql_analysis.ipynb) and choose **Runtime > Run all**.
+
 ## Context
 
 Team project from the Pontia.tech data science bootcamp ([original team repository](https://github.com/tecexbarto/Emotions_project)). The fictional client is a theme park, Pontia World, that photographs visitors on its rides and links each photo to waiting time, ticket, origin and rating. I reviewed and reorganised the project in 2026.
@@ -49,11 +51,35 @@ Team project from the Pontia.tech data science bootcamp ([original team reposito
 | `notebooks/01_eda.ipynb` | Cleaning, exploratory analysis and 21 business KPIs |
 | `notebooks/02_machine_learning.ipynb` | Random Forest, SVM, SGD and KNN |
 | `notebooks/03_deep_learning.ipynb` | Eight convolutional networks |
+| `notebooks/04_sql_analysis.ipynb` | SQL queries with their charts, ready to run |
+| `sql/models/` | Five queries on the model results |
+| `sql/clean_park_data.sql` | Cleaning of the visitor data in SQL |
+| `sql/park/` | Five business queries on the visitor data |
+| `src/run_queries.py` | Runs the SQL files and draws a Matplotlib chart for each |
+| `src/load_park_data.py` | Loads the raw visitor files into DuckDB |
 | `src/train_cnn.py` | Corrected training script |
 | `results/` | Metrics, confusion matrices and training history as CSV |
 | `docs/index.html` | Interactive dashboard |
 
-The notebooks are in Spanish, the language of the bootcamp.
+Notebooks 01 to 03 are the original team work, in Spanish. The SQL layer was added in the 2026 review.
+
+## Run the SQL queries
+
+The queries use [DuckDB](https://duckdb.org), which runs inside Python without a server.
+
+```bash
+pip install -r requirements.txt
+python src/run_queries.py models
+```
+
+![Accuracy of the 14 models](images/charts/models_01_model_ranking.png)
+
+The visitor files belong to the bootcamp and are not included. With a copy of them in `data/raw`, this builds the clean table and runs the park queries too:
+
+```bash
+python src/load_park_data.py --data data/raw
+python src/run_queries.py
+```
 
 ## Run the corrected training
 
@@ -66,4 +92,4 @@ python src/train_cnn.py --data path/to/fer2013
 
 A GPU is recommended, for example a free Google Colab runtime.
 
-**Tools:** Python, pandas, scikit-learn, TensorFlow/Keras, Matplotlib, Seaborn
+**Tools:** Python, SQL, DuckDB, pandas, scikit-learn, TensorFlow/Keras, Matplotlib, Seaborn
