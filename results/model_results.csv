@@ -1,0 +1,15 @@
+model,family,test_accuracy_pct,test_macro_precision_pct
+SVM linear,ML,28.66,24.73
+SGD one-vs-one,ML,29.49,27.43
+SVM RBF,ML,31.55,85.45
+"KNN (k=7, rotated images)",ML,32.67,32.7
+Random Forest + mirrored images,ML,46.82,55.82
+Random Forest,ML,47.24,56.17
+CNN 2,DL,24.71,3.53
+CNN 5,DL,49.64,45.7
+CNN 6,DL,53.04,45.2
+CNN 3,DL,56.05,59.41
+CNN 4,DL,56.52,56.18
+CNN 1,DL,56.77,59.05
+CNN 8,DL,58.22,60.01
+CNN 7,DL,60.34,58.05

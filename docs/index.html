@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotion recognition results</title>
+<meta name="description" content="Fourteen machine learning and deep learning models compared on facial emotion recognition, with the errors found in the experiment.">
+<meta name="claude:search" content="Interactive results dashboard for a facial emotion recognition project. Compares fourteen machine learning and deep learning models, shows a confusion matrix and training curves with a model picker, and explains three errors found in the experiment. White page, dark ink, teal accent, serif headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eceb);--soft:light-dark(#545a61,#a3adae);--rule:light-dark(#d9dcdf,#26343a);--band:light-dark(#f2f6f6,#121d20);--teal:light-dark(#0086a0,#1aa3ab);--link:light-dark(#0b5d63,#5fb7bc);--mute:light-dark(#a9b1b5,#57666c);--hot:#d9622b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:17px;margin:0 0 4px;font-weight:600}
+a{color:var(--link)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:56px 0;border-top:1px solid var(--rule)}
+p{max-width:68ch}.lede{color:var(--soft);margin:12px 0 0}.note{color:var(--soft);font-size:14px;margin:0 0 16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-top:32px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#0b5d63;color:#fff;padding:32px 0 48px}.top a{color:#fff}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:40px}.top nav a{padding:8px 0}
+.top h1{font-size:clamp(32px,5vw,50px);max-width:30ch;text-wrap:balance}.top p{margin:20px 0 0;max-width:62ch}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px}
+.kpi div{border-top:1px solid #ffffff80;padding-top:12px;font-size:15px;line-height:1.45}
+.kpi b{display:block;font:400 clamp(30px,4vw,42px)/1.15 "Libre Caslon Text",Georgia,serif}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="top"><div class="wrap">
+  <nav aria-label="Sections"><a href="#data">The data</a><a href="#models">Models</a><a href="#errors">Where it fails</a><a href="#review">What I would fix</a><a href="https://github.com/andreatricerri/Emotion-Recognition">Code on GitHub</a></nav>
+  <h1>Which emotion is this face showing? The best network is right 60% of the time</h1>
+  <p>Seven emotions, 35,887 small grayscale photos and 14 models, from linear classifiers to convolutional networks. A team project from the Pontia.tech data science bootcamp, reviewed in 2026.</p>
+  <div class="kpi">
+    <div><b>60.3%</b>test accuracy of the best model, a convolutional network</div>
+    <div><b>47.2%</b>best classical model, a Random Forest on raw pixels</div>
+    <div><b>24.7%</b>what you get by always answering “happy”</div>
+    <div><b>7,178</b>test photos the models never saw in training</div>
+  </div>
+</div></header>
+
+<style>
+.bars{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:var(--lab,84px) minmax(0,1fr);gap:12px;align-items:center;font-size:15px;line-height:1.3}
+.track{position:relative;height:24px;display:flex;align-items:center}
+.bar{height:16px;border-radius:0 4px 4px 0;background:var(--teal);flex:none}.bar.g{background:var(--mute)}.bar.h{background:var(--hot)}
+.track span{padding-left:8px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair .track{height:16px}.pair .bar{height:10px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:14px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+<section id="data"><div class="wrap">
+  <h2>The photos are unbalanced, and ratings do not follow emotion</h2>
+  <p class="lede">Each photo comes with a fictional theme park visit: ride, waiting time, ticket and rating. Cleaning kept 30,824 of 35,887 records.</p>
+  <div class="two">
+    <div><h3>Photos per emotion after cleaning</h3><p class="note">There are 17 happy faces for every disgusted one, so accuracy alone hides weak classes.</p><ul class="bars" id="dist"></ul></div>
+    <div class="pair"><h3>Share of photos with the lowest and highest rating</h3><p class="note">Happy faces give a 0 almost as often as angry ones: emotion does not explain the score.</p><div class="key"><span><i style="background:var(--hot)"></i>Rated 0</span><span><i style="background:var(--teal)"></i>Rated 10</span></div><ul class="bars" id="rate"></ul></div>
+  </div>
+</div></section>
+
+<style>.models{--lab:210px;margin-top:0}@media(max-width:600px){.models{--lab:118px}.models li{font-size:14px}}</style>
+<section id="models"><div class="wrap">
+  <h2>Networks beat classical models by 13 points</h2>
+  <p class="lede">Test accuracy of every model in the notebooks. The gray line marks the “always happy” baseline of 24.7%.</p>
+  <div class="two">
+    <div><h3>Machine learning</h3><p class="note">Pixels flattened into a row of 2,304 numbers.</p><ul class="bars models" id="ml"></ul></div>
+    <div><h3>Deep learning</h3><p class="note">Convolutional networks that read the photo as an image.</p><ul class="bars models" id="dl"></ul></div>
+  </div>
+</div></section>
+
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pick button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;border-radius:2px}
+.pick button[aria-pressed=true]{background:#0b5d63;border-color:#0b5d63;color:#fff}
+.cm{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.cm th{font-weight:500;font-size:13px;color:var(--soft);text-align:center;padding:2px 0;overflow-wrap:normal}.cm th[scope=row]{text-align:right;padding-right:6px}
+.cm td{text-align:center;height:42px;padding:0;font-size:14px;border-radius:2px}
+@media(max-width:600px){.cm th{font-size:10.5px;letter-spacing:-.02em}.cm td{font-size:12px;height:36px}.cm th:first-child{width:50px}}
+#curve{width:100%;height:320px;display:block;touch-action:pan-y}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:6px 10px;border-radius:3px;opacity:0;z-index:9;max-width:260px}
+</style>
+<section id="errors"><div class="wrap">
+  <h2>Happy is easy, fear gets mistaken for sadness</h2>
+  <p class="lede">The best network finds 84% of happy faces but only 24% of frightened ones, which it labels sad more often than afraid.</p>
+  <div class="two">
+    <div><h3>What each real emotion was predicted as</h3><p class="note" id="cmnote"></p><div class="pick" id="cmpick" role="group" aria-label="Model for the confusion matrix"></div><table class="cm" id="cm"></table></div>
+    <div><h3>Accuracy during training</h3><p class="note" id="cunote"></p><div class="pick" id="cupick" role="group" aria-label="Network for the training curve"></div>
+    <div class="key"><span><i style="background:var(--hot)"></i>Training photos</span><span><i style="background:var(--teal)"></i>Validation photos</span></div>
+    <svg id="curve" role="img" aria-label="Training and validation accuracy by epoch"></svg></div>
+  </div>
+</div></section>
+
+<style>
+.fix{border-collapse:collapse;width:100%;margin-top:28px}.fix th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 20px 8px 0}
+.fix td{border-bottom:1px solid var(--rule);vertical-align:top;padding:16px 20px 16px 0;width:33%}.fix td:first-child{font-weight:600}
+@media(max-width:700px){.fix thead{display:none}.fix tr{display:block;padding:16px 0;border-bottom:1px solid var(--rule)}.fix td{display:block;width:auto;border:0;padding:0 0 8px}}
+details{margin-top:32px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--link)}
+.tbl{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums;font-size:15px}.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;text-align:right}.tbl th:first-child,.tbl td:first-child{text-align:left}
+footer{padding:32px 0;border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
+</style>
+<section id="review" style="background:var(--band)"><div class="wrap">
+  <h2>Three mistakes I found when I reviewed the experiment</h2>
+  <p class="lede">The scores above are the original ones. A corrected training script is in the repository, but it has not been run on the full dataset yet.</p>
+  <table class="fix"><thead><tr><th>What went wrong</th><th>How it shows in the numbers</th><th>Correction</th></tr></thead><tbody>
+  <tr><td>Two networks never saw an angry face</td><td>CNN 5 and CNN 6 validated on the last 20% of photos, which were sorted by emotion. They never predict “angry”.</td><td>Shuffle the photos and take 20% of every emotion for validation.</td></tr>
+  <tr><td>The extra mirrored photos were never used</td><td>CNN 7 and CNN 8 are labelled “with augmentation”, but were trained on the original 22,968 photos.</td><td>Add mirrored copies to the training set, after setting validation photos aside.</td></tr>
+  <tr><td>Precision flattered a weak model</td><td>SVM RBF reaches 85% macro precision and 32% accuracy: it answers “happy” for most photos.</td><td>Report macro F1 and results per emotion next to accuracy.</td></tr>
+  </tbody></table>
+  <details><summary>All results as a table</summary><table class="tbl"><thead><tr><th>Model</th><th>Accuracy</th><th>Macro precision</th></tr></thead><tbody id="tb"></tbody></table></details>
+</div></section>
+<footer><div class="wrap">Images: FER-2013, 48×48 pixels. Visitor data is fictional. All figures come from the outputs saved in the project notebooks. <a href="https://github.com/andreatricerri/Emotion-Recognition">Code and data</a></div></footer>
+<div id="tip" role="status"></div>
+<script>
+{
+const D={"models": [["SVM linear", "ML", 28.66, 24.73], ["SGD one-vs-one", "ML", 29.49, 27.43], ["SVM RBF", "ML", 31.55, 85.45], ["KNN (k=7, rotated images)", "ML", 32.67, 32.7], ["Random Forest + mirrored images", "ML", 46.82, 55.82], ["Random Forest", "ML", 47.24, 56.17], ["CNN 2", "DL", 24.71, 3.53], ["CNN 5", "DL", 49.64, 45.7], ["CNN 6", "DL", 53.04, 45.2], ["CNN 3", "DL", 56.05, 59.41], ["CNN 4", "DL", 56.52, 56.18], ["CNN 1", "DL", 56.77, 59.05], ["CNN 8", "DL", 58.22, 60.01], ["CNN 7", "DL", 60.34, 58.05]], "emo": ["sad", "disgust", "fear", "surprise", "neutral", "happy", "angry"], "cm": {"CNN 7": [[55.8, 0.7, 5.1, 1.3, 19.8, 6.6, 10.7], [15.3, 40.5, 6.3, 0.9, 5.4, 1.8, 29.7], [31.9, 1.0, 24.3, 10.0, 14.3, 5.2, 13.4], [3.9, 0, 7.7, 72.2, 5.5, 7.3, 3.4], [22.1, 0.6, 1.9, 1.0, 60.5, 7.9, 6.1], [4.2, 0.2, 1.7, 1.5, 5.5, 83.9, 3.0], [17.6, 1.7, 7.3, 2.2, 13.8, 4.5, 52.9]], "CNN 6": [[53.4, 0.6, 16.7, 1.8, 20.0, 7.5, 0], [21.6, 41.4, 17.1, 2.7, 8.1, 9.0, 0], [24.8, 1.5, 43.4, 7.7, 15.1, 7.5, 0], [5.8, 0.1, 17.9, 66.1, 5.1, 5.1, 0], [24.3, 0.1, 9.6, 0.9, 57.7, 7.5, 0], [7.7, 0.3, 3.7, 2.1, 7.8, 78.4, 0], [34.3, 2.5, 24.9, 4.9, 20.4, 12.9, 0]], "Random Forest": [[39.6, 0, 6.6, 1.8, 16.5, 31.4, 4.2], [9.0, 28.8, 9.9, 3.6, 10.8, 34.2, 3.6], [16.8, 0, 28.5, 8.2, 14.6, 27.5, 4.3], [7.0, 0, 7.3, 61.4, 7.2, 15.5, 1.6], [16.1, 0, 4.9, 3.1, 41.8, 30.8, 3.3], [8.5, 0, 3.4, 2.7, 7.5, 76.2, 1.7], [18.3, 0, 7.9, 4.4, 15.8, 33.1, 20.6]]}, "hist": {"CNN 1": [[26.19, 31.16], [36.64, 40.1], [41.58, 44.3], [44.37, 47.15], [47.33, 46.12], [49.45, 48.01], [51.19, 51.58], [52.46, 50.97], [53.94, 52.34], [54.82, 52.34], [55.27, 52.08], [55.69, 53.41], [56.85, 50.36], [57.2, 53.3], [58.31, 52.5], [58.6, 53.23], [58.79, 54.45], [59.38, 54.33], [59.48, 53.07], [60.06, 54.15], [60.46, 53.61], [60.82, 52.78], [61.09, 53.41], [61.16, 54.29], [61.88, 54.9], [61.93, 55.34], [62.4, 54.62], [63.01, 54.52], [62.68, 55.29], [63.03, 54.94], [62.88, 55.39], [63.31, 55.37], [63.88, 55.08], [63.68, 54.24], [63.54, 56.02], [64.08, 55.01], [63.72, 53.02], [64.45, 55.34], [64.94, 55.48], [64.66, 55.95], [64.75, 54.85], [64.9, 56.42], [65.2, 55.57], [65.37, 55.69], [65.47, 53.74], [65.59, 54.71], [65.81, 56.89], [65.74, 55.65], [65.61, 55.2], [65.97, 56.19]], "CNN 2": [[24.62, 25.13], [25.09, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13], [25.13, 25.13]], "CNN 3": [[24.93, 31.14], [33.89, 38.48], [38.93, 44.23], [41.69, 44.19], [43.9, 47.01], [45.01, 47.9], [46.72, 46.54], [48.91, 49.99], [49.93, 51.04], [50.54, 51.28], [52.0, 49.75], [52.54, 51.73], [53.58, 53.04], [54.22, 50.95], [55.05, 53.02], [55.67, 52.31], [56.3, 51.8], [56.52, 53.88], [56.96, 54.0], [57.6, 54.28], [58.05, 54.38], [57.97, 54.07], [58.15, 54.33], [58.6, 54.29], [59.15, 53.28], [59.4, 54.29], [59.88, 52.94], [60.38, 51.96], [60.53, 53.93], [60.39, 53.06], [60.52, 54.5], [61.01, 54.35], [61.42, 54.14], [61.32, 54.64], [61.41, 54.94], [61.95, 53.96], [62.59, 52.55], [62.47, 55.01], [62.88, 54.78], [63.19, 54.35], [62.75, 53.67], [62.88, 54.42], [63.29, 55.16], [63.07, 53.96], [63.35, 54.24], [63.29, 54.71], [63.82, 54.73], [63.68, 53.98], [64.31, 53.37], [63.9, 55.62]], "CNN 4": [[25.43, 36.18], [37.82, 40.97], [43.44, 45.79], [45.89, 48.67], [47.95, 49.5], [49.64, 50.48], [50.58, 48.72], [52.02, 50.9], [52.19, 52.29], [53.1, 51.4], [54.3, 52.1], [54.56, 52.41], [55.68, 51.33], [55.56, 52.22], [56.05, 53.81], [56.56, 53.51], [56.66, 53.88], [56.84, 54.07], [57.57, 53.58], [57.92, 52.45], [57.82, 54.05], [58.43, 53.74], [58.21, 53.35], [58.97, 54.54], [58.86, 53.79], [58.58, 54.5], [59.35, 54.76], [59.12, 54.69], [59.8, 54.62], [59.54, 54.4], [60.04, 53.3], [60.38, 54.9], [60.51, 54.45], [60.64, 53.96], [60.93, 54.36], [61.05, 55.08], [60.71, 54.83], [61.07, 55.06], [61.19, 54.75], [61.4, 55.48], [61.52, 54.31], [61.94, 53.75], [61.92, 55.32], [62.03, 55.15], [62.03, 54.78], [61.97, 55.65], [62.76, 55.86], [62.02, 55.48], [62.26, 54.45], [62.4, 54.71], [62.83, 53.74], [62.25, 55.06], [62.63, 54.82], [62.28, 54.92], [62.96, 56.09], [62.93, 55.76], [62.43, 55.58], [62.63, 54.85], [63.11, 56.16], [63.03, 54.97], [63.44, 54.9], [63.03, 55.74], [63.14, 56.26], [63.3, 56.11], [63.42, 56.78], [63.24, 55.91], [63.78, 54.31], [63.34, 54.94], [63.89, 55.32], [63.65, 54.75], [63.33, 55.62], [63.67, 56.02], [63.9, 55.09], [63.89, 56.16], [64.01, 55.97], [63.71, 55.84], [64.39, 56.11], [64.01, 56.85], [64.38, 55.41], [64.23, 55.74], [64.38, 56.37], [64.48, 55.11], [64.31, 55.2], [64.12, 54.89], [64.38, 56.77], [64.73, 55.43], [64.36, 55.43], [64.57, 55.2], [64.51, 56.21], [64.49, 54.35], [64.42, 55.25], [64.48, 55.79], [64.97, 55.34], [64.54, 55.88], [64.27, 55.83], [64.86, 55.37], [65.0, 55.44], [64.88, 56.0], [64.87, 55.63], [64.92, 56.14], [64.91, 55.27], [64.72, 55.74], [65.59, 55.81], [65.12, 55.29], [64.94, 55.5], [65.4, 54.92], [65.06, 55.5], [65.55, 55.84], [65.05, 55.83], [65.38, 56.38], [65.33, 56.66], [65.23, 56.44], [65.42, 56.77], [65.1, 54.99], [65.85, 55.84], [65.83, 56.02], [65.6, 55.44], [65.99, 55.22], [65.2, 55.83], [65.6, 56.51], [65.4, 55.58], [65.66, 56.11], [65.88, 55.5], [66.1, 55.44], [65.39, 55.51], [65.8, 55.7], [65.7, 55.06], [65.72, 56.19], [65.87, 56.17], [65.8, 56.0], [65.67, 55.86], [66.23, 56.16], [66.08, 55.39], [65.82, 56.96], [66.06, 56.0], [65.92, 56.42], [65.89, 56.02], [66.42, 55.98], [66.34, 56.58], [65.99, 56.78], [66.0, 55.34], [66.14, 55.88], [65.39, 56.16], [65.87, 56.45], [66.28, 55.37], [66.25, 55.48], [65.89, 55.57], [65.68, 55.74], [66.02, 56.09], [66.35, 55.34], [65.92, 56.0], [66.44, 56.09], [66.09, 55.29], [66.64, 56.73], [66.06, 56.31], [66.21, 56.45], [66.47, 55.46], [66.24, 56.94], [66.6, 55.7], [66.38, 56.78], [66.88, 55.34], [66.97, 56.12], [66.17, 55.81], [66.2, 56.11], [67.14, 56.21], [66.94, 56.0], [66.64, 55.69], [66.76, 55.5], [66.53, 55.95], [66.7, 54.73], [66.54, 56.44], [67.19, 55.97], [67.05, 56.26], [66.57, 56.19], [66.59, 55.76], [66.49, 54.8], [66.71, 56.65], [66.92, 55.98], [66.99, 56.51], [67.01, 56.77], [67.18, 54.59], [66.78, 55.79], [66.97, 56.37], [67.0, 56.63], [67.61, 56.84], [67.07, 55.29], [67.18, 55.58], [66.56, 53.91], [67.01, 56.07], [67.42, 56.37], [67.22, 55.83], [66.71, 55.46], [66.84, 56.52], [67.07, 56.09], [67.77, 55.97], [67.32, 56.8], [67.16, 55.67], [66.88, 55.09], [67.24, 56.44], [66.96, 56.38]], "CNN 5": [[28.81, 17.13], [37.91, 19.72], [40.71, 21.14], [43.72, 14.67], [46.34, 18.0], [48.62, 23.68], [50.93, 19.96], [53.8, 21.16], [55.38, 25.47], [57.82, 22.86], [58.99, 19.57], [62.2, 22.49], [64.67, 22.18], [67.15, 22.9], [68.96, 22.4], [71.41, 23.36], [73.82, 22.66], [75.76, 22.38], [77.4, 20.94], [79.2, 19.98], [79.76, 23.4], [81.39, 22.64], [83.42, 22.77], [84.52, 21.29], [85.36, 20.94], [86.64, 22.66], [87.27, 23.47], [88.24, 21.33], [88.9, 22.38], [89.01, 21.53], [89.84, 22.36], [89.1, 20.68], [89.71, 21.83], [90.83, 20.72], [91.07, 21.99], [90.85, 21.07], [91.48, 22.38], [90.94, 22.27], [91.65, 21.11], [91.17, 21.68], [91.67, 22.83], [91.24, 21.07], [92.64, 22.18], [92.29, 20.94], [92.15, 22.16], [92.55, 20.07], [93.33, 21.55], [92.97, 21.66], [93.47, 22.51], [92.73, 21.7]], "CNN 6": [[24.76, 17.7], [39.19, 26.4], [48.27, 25.05], [52.46, 25.75], [55.86, 25.97], [58.8, 25.53], [61.23, 20.96], [63.74, 24.23], [65.29, 23.49], [67.78, 25.14], [70.44, 24.31], [72.58, 26.93], [74.73, 24.01], [77.27, 21.27], [79.1, 22.38], [80.86, 23.18], [82.55, 24.25], [84.75, 22.44], [86.43, 23.03], [87.26, 22.66], [88.45, 24.01], [89.6, 21.94], [90.32, 21.81], [91.43, 24.71], [91.95, 22.29], [92.03, 25.08], [92.33, 23.6], [92.48, 25.49], [93.29, 22.92], [93.37, 21.92], [93.35, 23.31], [93.74, 22.51], [94.5, 23.2], [94.84, 23.6], [94.99, 24.73], [95.08, 24.58], [94.03, 21.68], [93.92, 24.4], [95.33, 23.38], [94.9, 24.07], [94.77, 24.36], [95.43, 23.73], [95.92, 22.55], [95.84, 22.2], [95.95, 22.25], [95.01, 25.12], [95.9, 23.33], [95.32, 21.92], [94.7, 24.62], [96.1, 23.55]], "CNN 7": [[23.83, 28.11], [32.09, 37.69], [38.81, 42.31], [43.39, 46.33], [47.01, 50.72], [49.91, 51.99], [52.71, 53.41], [54.18, 53.96], [55.76, 55.23], [56.88, 55.5], [58.05, 55.37], [59.4, 55.43], [60.34, 56.07], [61.17, 56.96], [62.28, 57.05], [63.03, 57.19], [63.9, 58.28], [64.3, 57.78], [65.28, 57.92], [66.0, 58.32], [67.24, 57.41], [67.07, 57.53]], "CNN 8": [[24.77, 30.62], [34.92, 38.56], [41.46, 44.54], [45.35, 47.41], [47.96, 48.16], [51.19, 52.38], [52.91, 52.34], [54.44, 53.27], [55.86, 54.83], [57.52, 55.15], [58.74, 56.52], [59.59, 56.07], [60.69, 55.81], [61.04, 57.1], [61.92, 55.6], [63.27, 55.34], [63.79, 57.67]]}, "eda": [["happy", 8901, 7733, 654, 701], ["neutral", 6138, 5361, 497, 462], ["sad", 6019, 5192, 454, 438], ["fear", 5075, 4390, 379, 428], ["angry", 4905, 4267, 378, 380], ["surprise", 3953, 3418, 306, 300], ["disgust", 543, 463, 43, 43]]};
+const $=i=>document.getElementById(i),f=(n,d=1)=>(n+1e-9).toFixed(d)+'%',NS='http://www.w3.org/2000/svg';
+const tip=$('tip');
+const show=(e,t)=>{tip.textContent=t;tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'};
+const hide=()=>tip.style.opacity=0;
+document.addEventListener('pointermove',e=>{const n=e.target.closest?.('[data-t]');if(n)show(e,n.dataset.t);else if(!e.target.closest?.('#curve'))hide()});
+const max=D.eda[0][2];
+$('dist').innerHTML=D.eda.map(e=>`<li data-t="${e[0]}: ${e[2].toLocaleString('en')} kept of ${e[1].toLocaleString('en')}"><span>${e[0]}</span><div class="track"><div class="bar" style="width:${e[2]/max*78}%"></div><span>${e[2].toLocaleString('en')}</span></div></li>`).join('');
+$('rate').innerHTML=D.eda.map(e=>{const a=e[3]/e[2]*100,b=e[4]/e[2]*100;return `<li data-t="${e[0]}: ${e[3]} rated 0, ${e[4]} rated 10, of ${e[2].toLocaleString('en')}"><span>${e[0]}</span><div><div class="track"><div class="bar h" style="width:${a*7.5}%"></div><span>${f(a)}</span></div><div class="track"><div class="bar" style="width:${b*7.5}%"></div><span>${f(b)}</span></div></div></li>`}).join('');
+const list=(id,k)=>{const r=D.models.filter(m=>m[1]===k).sort((a,b)=>b[2]-a[2]);$(id).innerHTML=r.map((m,i)=>`<li data-t="${m[0]}: ${f(m[2])} accuracy, ${f(m[3])} macro precision"><span>${m[0]}</span><div class="track" style="background:linear-gradient(var(--soft),var(--soft)) ${24.7*1.2}% 0/1px 100% no-repeat"><div class="bar ${i?'g':''}" style="width:${m[2]*1.2}%"></div><span style="background:var(--bg)">${f(m[2])}</span></div></li>`).join('')};
+list('ml','ML');list('dl','DL');
+$('tb').innerHTML=D.models.slice().sort((a,b)=>b[2]-a[2]).map(m=>`<tr><td>${m[0]}</td><td>${f(m[2])}</td><td>${f(m[3])}</td></tr>`).join('');
+const pick=(id,keys,fn)=>{$(id).innerHTML=keys.map((k,i)=>`<button type="button" aria-pressed="${!i}">${k}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.textContent)};fn(keys[0])};
+const cn={'CNN 7':'Best model. Each row adds up to 100%, and the diagonal is correct.','CNN 6':'The “angry” column is empty: this network never saw that class in training.','Random Forest':'Best classical model. When in doubt it answers “happy”.'};
+pick('cmpick',Object.keys(D.cm),m=>{$('cmnote').textContent=cn[m];
+ $('cm').innerHTML=`<caption style="font-size:14px;color:var(--soft);padding-bottom:6px">Predicted emotion, % of real photos</caption><thead><tr><th></th>${D.emo.map(e=>`<th scope="col">${e}</th>`).join('')}</tr></thead><tbody>`+D.cm[m].map((r,i)=>`<tr><th scope="row">${D.emo[i]}</th>${r.map((v,j)=>`<td data-t="${v}% of ${D.emo[i]} photos predicted as ${D.emo[j]}" style="background:color-mix(in srgb,#0b5d63 ${Math.min(100,v*1.15)}%,var(--band));${v>=38?'color:#fff;':''}${i===j?'font-weight:600':''}">${Math.round(v)}</td>`).join('')}</tr>`).join('')+'</tbody>'});
+const un={'CNN 7':'Stopped after 22 epochs, when validation stopped improving.','CNN 6':'Training reaches 96% while validation stays near 24%: overfitting, plus a validation set full of unseen angry faces.','CNN 1':'After about 20 epochs the network improves only on photos it already knows.','CNN 2':'Never learns: it settles on “happy” for every photo.'};
+let cur,geo;
+const draw=()=>{const s=$('curve'),W=s.clientWidth,H=320,L=40,R=12,T=10,B=34,h=D.hist[cur],n=h.length;if(!W)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const x=i=>L+(W-L-R)*i/(n-1),y=v=>H-B-(H-T-B)*v/100;geo={x,n,L,W,R};
+ let o='';for(const v of[0,25,50,75,100])o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}%</text>`;
+ for(const i of[0,Math.round((n-1)/2),n-1])o+=`<text x="${x(i)}" y="${H-12}" text-anchor="${i?i===n-1?'end':'middle':'start'}" font-size="13" fill="var(--soft)">${i===n-1?'epoch ':''}${i+1}</text>`;
+ [['--hot',0],['--teal',1]].forEach(([c,k])=>o+=`<polyline fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round" points="${h.map((p,i)=>x(i).toFixed(1)+','+y(p[k]).toFixed(1)).join(' ')}"/>`);
+ s.innerHTML=o+`<line id="cx" y1="${T}" y2="${H-B}" stroke="var(--soft)" visibility="hidden"/>`};
+$('curve').onpointermove=e=>{const r=$('curve').getBoundingClientRect(),i=Math.max(0,Math.min(geo.n-1,Math.round((e.clientX-r.left-geo.L)/(geo.W-geo.L-geo.R)*(geo.n-1)))),p=D.hist[cur][i],c=$('cx');c.setAttribute('x1',geo.x(i));c.setAttribute('x2',geo.x(i));c.setAttribute('visibility','visible');show(e,`Epoch ${i+1}: training ${f(p[0])}, validation ${f(p[1])}`)};
+$('curve').onpointerleave=()=>{hide();$('cx').setAttribute('visibility','hidden')};
+pick('cupick',Object.keys(un),m=>{cur=m;$('cunote').textContent=un[m];draw()});
+const ro=new ResizeObserver(draw);ro.observe($('curve'));
+}
+</script>
+</body>
+</html>
