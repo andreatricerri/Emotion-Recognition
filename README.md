@@ -10,7 +10,7 @@ Can a model tell which emotion a face is showing? This project compares 14 machi
 
 ## Context
 
-Team project from the Pontia.tech data science bootcamp ([original team repository](https://github.com/tecexbarto/Emotions_project)). The fictional client is a theme park, Pontia World, that photographs visitors on its rides and links each photo to waiting time, ticket, origin and rating. I reviewed and reorganised the project in 2026.
+Team project from the Pontia.tech data science bootcamp ([original team repository](https://github.com/tecexbarto/Emotions_project)). The fictional client is a theme park, Pontia World, that photographs visitors on its rides and links each photo to waiting time, ticket, origin and rating. **My part: the SQL queries and the Tableau dashboard.** I also reviewed and reorganised the project in 2026.
 
 ## Results
 
