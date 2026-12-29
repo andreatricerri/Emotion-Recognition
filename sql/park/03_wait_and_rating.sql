@@ -1,4 +1,4 @@
--- title: Average rating by waiting time
+-- title: Longer queues do not lower the rating
 -- chart: bar | wait_band | average_rating
 -- Question: do long queues lower the score?
 SELECT

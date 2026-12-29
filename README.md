@@ -33,7 +33,8 @@ Team project from the Pontia.tech data science bootcamp ([original team reposito
 
 - The best network recognises 84% of happy faces but only 24% of frightened ones, which it often labels as sad.
 - In the park data, emotion does not explain ratings: 8.5% of happy photos and 8.9% of angry ones come with a rating of 0.
-- Cleaning kept 30,824 of 35,887 visitor records.
+- Cleaning kept 30,824 of 35,887 visitor records. The SQL version gives exactly the same count as the original notebook.
+- Waiting time does not affect ratings (correlation 0.001), and the share of happy photos does not differ between the 35 attractions beyond chance (chi-square, p = 0.64). The visitor data behaves as if it had been generated at random, so I report no "happiest attraction".
 
 ## What I found when reviewing it
 
@@ -74,7 +75,9 @@ python src/run_queries.py models
 
 ![Accuracy of the 14 models](images/charts/models_01_model_ranking.png)
 
-The visitor files belong to the bootcamp and are not included. With a copy of them in `data/raw`, this builds the clean table and runs the park queries too:
+![Rating by waiting time](images/charts/park_03_wait_and_rating.png)
+
+The raw visitor files belong to the bootcamp and are not included, only aggregated results. With a copy of them in `data/raw`, this builds the clean table and runs the park queries too:
 
 ```bash
 python src/load_park_data.py --data data/raw

@@ -1,4 +1,4 @@
--- title: Ten most visited attractions
+-- title: The most visited ride is only 22nd by rating
 -- chart: barh | attraction | rides
 -- Question: which rides attract most people, and are they the best rated?
 SELECT

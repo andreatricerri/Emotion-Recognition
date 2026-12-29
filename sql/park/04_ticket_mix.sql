@@ -1,6 +1,7 @@
--- title: Tickets recorded by type
+-- title: Five ticket types sell equally, the fast pass far less
 -- chart: barh | ticket_type | tickets
 -- Question: which tickets sell most, and at what price?
+-- Fast passes bought more than 3 days ahead break the client rule and were removed in cleaning.
 SELECT
     ticket_type,
     COUNT(*) AS tickets,
