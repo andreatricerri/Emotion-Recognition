@@ -2,9 +2,9 @@
 
 Can a model tell which emotion a face is showing? This project compares 14 machine learning and deep learning models on 35,887 grayscale photos and seven emotions. **The best convolutional network reaches 60.3% test accuracy**, against 47.2% for the best classical model and 24.7% for always answering "happy".
 
-![Results dashboard](images/dashboard.png)
+[![Tableau dashboard comparing the 14 models](images/tableau_models.png)](https://public.tableau.com/app/profile/andrea.tricerri/viz/EmotionRecognition_17985698430780/Models)
 
-The interactive version of the dashboard is in [`docs/index.html`](docs/index.html).
+**[Open the interactive dashboard on Tableau Public](https://public.tableau.com/app/profile/andrea.tricerri/viz/EmotionRecognition_17985698430780/Models)**: one page compares the models, the other analyses the park visitors.
 
 **Run the SQL yourself, with nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/andreatricerri/Emotion-Recognition/blob/main/notebooks/04_sql_analysis.ipynb) and choose **Runtime > Run all**.
 
@@ -43,7 +43,7 @@ Team project from the Pontia.tech data science bootcamp ([original team reposito
 3. **Macro precision is misleading on its own.** SVM RBF scores 85% because it answers "happy" for most photos.
 4. **The checkpoint behind the best score has a different file name** from the one saved in the same section, so that run should be repeated before relying on the exact figure.
 
-[`src/train_cnn.py`](src/train_cnn.py) corrects the first three points and evaluates the model it has just trained. It has been checked on synthetic images only. The scores above are still those of the original notebooks.
+[`src/train_cnn.py`](src/train_cnn.py) corrects the first three points and evaluates the model it has just trained. It runs on the original photos, but a full training run has not been completed yet. The scores above are still those of the original notebooks.
 
 ## Repository
 
@@ -60,7 +60,8 @@ Team project from the Pontia.tech data science bootcamp ([original team reposito
 | `src/load_park_data.py` | Loads the raw visitor files into DuckDB |
 | `src/train_cnn.py` | Corrected training script |
 | `results/` | Metrics, confusion matrices and training history as CSV |
-| `docs/index.html` | Interactive dashboard |
+| `tableau/` | Tableau workbook, with its data |
+| `docs/index.html` | Web version of the results, with the errors found |
 
 Notebooks 01 to 03 are the original team work, in Spanish. The SQL layer was added in the 2026 review.
 
@@ -75,7 +76,7 @@ python src/run_queries.py models
 
 ![Accuracy of the 14 models](images/charts/models_01_model_ranking.png)
 
-![Rating by waiting time](images/charts/park_03_wait_and_rating.png)
+![Tableau dashboard about the park visitors](images/tableau_park.png)
 
 The raw visitor files belong to the bootcamp and are not included, only aggregated results. With a copy of them in `data/raw`, this builds the clean table and runs the park queries too:
 
@@ -95,4 +96,4 @@ python src/train_cnn.py --data path/to/fer2013
 
 A GPU is recommended, for example a free Google Colab runtime.
 
-**Tools:** Python, SQL, DuckDB, pandas, scikit-learn, TensorFlow/Keras, Matplotlib, Seaborn
+**Tools:** Python, SQL, DuckDB, pandas, scikit-learn, TensorFlow/Keras, Matplotlib, Seaborn, Tableau
